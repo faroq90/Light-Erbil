@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کۆشکی نوور | ثوریا و ڕووناککردنەوە</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1116;
+      --card: #181c24;
+      --text: #f5f6f8;
+      --muted: #b6becb;
+      --gold: #d4af37;
+      --wa: #25d366;
+      --border: rgba(255, 255, 255, 0.14);
+
+      /* کادر بزرگ و بدون برش برای هر ۵ عکس (about + p1..p4) */
+      --photo-ratio: 1 / 1;
+      --photo-min-h: 360px;
+      --photo-fit: contain;
+      --card-pad: 16px;
+      --frame-pad: 10px;
+      --photo-radius: 16px;
+      --frame-bg: #11151d;
+      --frame-border: rgba(212, 175, 55, 0.45);
+      --card-gap: 28px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Vazirmatn", "Noto Sans Arabic", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      padding-bottom: 112px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 22, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      font-size: 0.95rem;
+    }
+    .brand-name { font-weight: 700; font-size: 1.15rem; color: var(--gold); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .lang-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .hero {
+      padding: 56px 20px;
+      text-align: center;
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.14), transparent 60%), var(--bg);
+    }
+    .hero h1 { font-size: 1.95rem; color: var(--gold); margin-bottom: 12px; }
+    .hero p { color: var(--muted); max-width: 680px; margin: 0 auto 24px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-wa { background: var(--wa); color: #09150f; }
+    .btn-outline { background: transparent; color: var(--gold); border-color: var(--gold); }
+    section { max-width: 1160px; margin: 0 auto; padding: 44px 20px; }
+    h2 { color: var(--gold); font-size: 1.4rem; margin-bottom: 22px; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: var(--card-gap);
+      align-items: center;
+    }
+    .about-text p { margin-bottom: 14px; color: var(--muted); }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: var(--card-gap);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: var(--card-pad);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: var(--photo-ratio);
+      min-height: var(--photo-min-h);
+      border-radius: var(--photo-radius);
+      overflow: hidden;
+      background: var(--frame-bg);
+      border: 1.5px solid var(--frame-border);
+      padding: var(--frame-pad);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: calc(var(--photo-radius) - 6px);
+      object-fit: var(--photo-fit);
+      display: block;
+    }
+    .photo-frame img.is-hidden { display: none; }
+    .card-body {
+      padding: 4px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card-title { font-weight: 700; font-size: 1.08rem; }
+    .card-sub { color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.08);
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--card-gap);
+    }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .box p { color: var(--muted); margin-bottom: 10px; }
+    .qr-box {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .qr-box img {
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .float-wa {
+      position: fixed;
+      bottom: 18px;
+      inset-inline-end: 18px;
+      background: var(--wa);
+      color: #09150f;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+    }
+    @media (min-width: 900px) {
+      :root { --photo-min-h: 400px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <div class="monogram">FP</div>
+      <div class="brand-name" id="brandName">کۆشکی نوور</div>
+    </div>
+    <div class="controls" role="group" aria-label="Language switcher">
+      <button class="lang-btn active" data-lang="ckb">کوردی</button>
+      <button class="lang-btn" data-lang="ar">العربية</button>
+      <button class="lang-btn" data-lang="fa">فارسی</button>
+      <button class="lang-btn" data-lang="tr">TR</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 id="heroTitle">ثوریا و ڕووناککردنەوەی مۆدێرن کۆشکی نوور</h1>
+    <p id="heroDesc">هەڵبژاردنێکی جوان و بەردەوام بۆ ماڵ، ئۆفیس و شوێنە تایبەتەکان بە ڕاوێژی پسپۆڕانە.</p>
+    <div class="actions">
+      <a class="btn btn-wa" id="heroWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">پەیوەندی لە واتسئەپ</a>
+      <a class="btn btn-outline" id="heroMap" href="https://maps.google.com/?q=Erbil,Iraq" target="_blank" rel="noopener">شوێن لەسەر نەخشە</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 id="aboutTitle">دەربارەی کۆشکی نوور</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p id="aboutP1">لە کۆشکی نوور هەوڵ دەدەین باشترین و جوانترین ثوریا بۆ ماڵ و شوێنی کارتان دابین بکەین.</p>
+        <p id="aboutP2">جۆراوجۆری بەرهەمەکان، دیزاینی جوان و ڕاوێژ لە کاتی کڕین تایبەتمەندی ئێمەیە.</p>
+      </div>
+      <div class="card">
+        <div class="photo-frame">
+          <img id="imgAbout" alt="کۆشکی نوور" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2 id="galleryTitle">نموونەی بەرهەمەکان</h2>
+    <div class="gallery">
+      <article class="card">
+        <div class="photo-frame"><img id="img1" alt="ثوریای مۆدێرن ١" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p1Title">ثوریای مۆدێرن ١</div>
+          <div class="card-sub" id="p1Sub">ڕووناکی گەرم و یەکسان بە کەمترین بەکارهێنان</div>
+          <a class="card-link" id="p1Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">پرسیار لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img2" alt="ثوریای مۆدێرن ٢" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p2Title">ثوریای مۆدێرن ٢</div>
+          <div class="card-sub" id="p2Sub">دیزاینی کلاسیک و مۆدێرن بۆ هۆڵ و میوانداری</div>
+          <a class="card-link" id="p2Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">پرسیار لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img3" alt="ثوریای مۆدێرن ٣" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p3Title">ثوریای مۆدێرن ٣</div>
+          <div class="card-sub" id="p3Sub">هەڵبژاردنێکی شیک بۆ دیکۆری نوێ</div>
+          <a class="card-link" id="p3Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">پرسیار لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img4" alt="ثوریای کریستاڵی زیوی" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p4Title">ثوریای کریستاڵی زیوی</div>
+          <div class="card-sub" id="p4Sub">مۆدێلی بازنەیی زیوی بە درەوشانەوەی مۆدێرن</div>
+          <a class="card-link" id="p4Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">پرسیار لە واتسئەپ</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 id="contactTitle">پەیوەندی و ناونیشان</h2>
+    <div class="contact-grid">
+      <div class="box">
+        <p id="contactDesc">بۆ وەرگرتنی زانیاری و داواکاری ڕاستەوخۆ نامە بنێرن.</p>
+        <p>WhatsApp: <strong>@Aminsystem1</strong></p>
+        <p>Tel: <strong>07504340441</strong></p>
+        <div class="actions" style="justify-content:flex-start;margin-top:12px;">
+          <a class="btn btn-wa" id="contactWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">نامەی ڕاستەوخۆی واتسئەپ</a>
+        </div>
+      </div>
+      <div class="box">
+        <p id="locTitle"><strong>ناونیشان: هەولێر، عێراق</strong></p>
+        <p id="locSub">بۆ کردنەوەی نەخشە یان سکانکردنی QR کۆد کلیک بکەن.</p>
+        <div class="qr-box">
+          <img id="qrImg" alt="QR Location" />
+          <div>
+            <a class="btn btn-outline" id="mapBtn" href="https://maps.google.com/?q=Erbil,Iraq" target="_blank" rel="noopener">کردنەوەی نەخشە</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="footerText">کۆشکی نوور | دیزاین و جێبەجێکردن: فارغ‌الفرج پرچمی</span>
+  </footer>
+
+  <a class="float-wa" id="floatWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">WhatsApp</a>
+
+  <script>
+    const PHOTOS = {
+      about: "https://i.ibb.co/Q7Nh9CRp/e-A0-Stk-KS4c-BCR4q-Dej-BY6c-PNBJljlv3w-De-Dou-Cqq-Kgk-LNyy-YOHx-Iyz-E0-Aadjha-Fpr9-TM9t7-WN9-T6y-A6rm-YY.jpg",
+      p1: "https://i.ibb.co/8n7RJtrb/Mb-SO-o4-R8jy20xw-I2eou0f0b-ZDPighf-Qp-IHKEs-Vw2on-P-jlo-Lwy-ONYNi-Eu-M-Ve-TA7x-hh-Gab7-m-EZm-O2-RTBJl.jpg",
+      p2: "https://i.ibb.co/RT8hR1R2/TL35q-Ls-Nzy-Oi-Ldu-Md6p-NAFx7b-VVJo-He-Cib1zxe4-az-QKt-VNKUNYJD-Bl6zs8jemqj-V9x4-T1-Yfb-CGI9i-MBQXOR0.jpg",
+      p3: "https://i.ibb.co/mVRrq7z7/W9-Jwaewh-E7fz-OHAYh-P32-r-WXg7-Cit-CYZHSb-KRKHD6z3o-RGl-Aaz-PU7c-WNd-Tg8-HG41o-Lu-ERj-V-apq-VRVPQ-k-y3.jpg",
+      p4: "https://i.ibb.co/1GVGw1cX/Modern-Round-Crystal-Silve-Chandelier-5.webp"
+    };
+
+    const MAP_URL = "https://maps.google.com/?q=Erbil,Iraq";
+    const WA_BASE = "https://wa.me/9647504340441?text=";
+
+    const I18N = {
+      ckb: {
+        dir: "rtl", lang: "ckb",
+        brand: "کۆشکی نوور",
+        heroTitle: "ثوریا و ڕووناککردنەوەی مۆدێرن کۆشکی نوور",
+        heroDesc: "هەڵبژاردنێکی جوان و بەردەوام بۆ ماڵ، ئۆفیس و شوێنە تایبەتەکان بە ڕاوێژی پسپۆڕانە.",
+        heroWa: "پەیوەندی لە واتسئەپ",
+        heroMap: "شوێن لەسەر نەخشە",
+        aboutTitle: "دەربارەی کۆشکی نوور",
+        aboutP1: "لە کۆشکی نوور هەوڵ دەدەین باشترین و جوانترین ثوریا بۆ ماڵ و شوێنی کارتان دابین بکەین.",
+        aboutP2: "جۆراوجۆری بەرهەمەکان، دیزاینی جوان و ڕاوێژ لە کاتی کڕین تایبەتمەندی ئێمەیە.",
+        galleryTitle: "نموونەی بەرهەمەکان",
+        p1Title: "ثوریای مۆدێرن ١", p1Sub: "ڕووناکی گەرم و یەکسان بە کەمترین بەکارهێنان",
+        p2Title: "ثوریای مۆدێرن ٢", p2Sub: "دیزاینی کلاسیک و مۆدێرن بۆ هۆڵ و میوانداری",
+        p3Title: "ثوریای مۆدێرن ٣", p3Sub: "هەڵبژاردنێکی شیک بۆ دیکۆری نوێ",
+        p4Title: "ثوریای کریستاڵی زیوی", p4Sub: "مۆدێلی بازنەیی زیوی بە درەوشانەوەی مۆدێرن",
+        waItem: "پرسیار لە واتسئەپ",
+        contactTitle: "پەیوەندی و ناونیشان",
+        contactDesc: "بۆ وەرگرتنی زانیاری و داواکاری ڕاستەوخۆ نامە بنێرن.",
+        contactWa: "نامەی ڕاستەوخۆی واتسئەپ",
+        locTitle: "ناونیشان: هەولێر، عێراق",
+        locSub: "بۆ کردنەوەی نەخشە یان سکانکردنی QR کۆد کلیک بکەن.",
+        mapBtn: "کردنەوەی نەخشە",
+        footerText: "کۆشکی نوور | دیزاین و جێبەجێکردن: فارغ‌الفرج پرچمی",
+        waMsg: "سڵاو کۆشکی نوور، دەمەوێت زانیاری و نرخی ثوریا بزانم."
+      },
+      ar: {
+        dir: "rtl", lang: "ar",
+        brand: "قصر النور",
+        heroTitle: "ثريات وإضاءة عصرية من قصر النور",
+        heroDesc: "خيارات راقية للمنازل والمكاتب والمساحات الفاخرة مع استشارة متخصصة وتوصيل سريع.",
+        heroWa: "استشارة عبر واتساب",
+        heroMap: "الموقع على الخريطة",
+        aboutTitle: "عن قصر النور",
+        aboutP1: "نسعى في قصر النور لتوفير أجمل الثريات وأحدثها للمنزل ومكان العمل.",
+        aboutP2: "تنوع المنتجات والتصميم الأنيق والاستشارة الشرائية من أبرز مزايانا.",
+        galleryTitle: "نماذج المنتجات",
+        p1Title: "ثريا عصرية ١", p1Sub: "إضاءة متوازنة وموفرة للطاقة",
+        p2Title: "ثريا عصرية ٢", p2Sub: "تصميم كلاسيكي وعصري للصالات",
+        p3Title: "ثريا عصرية ٣", p3Sub: "مناسبة للمساحات الفاخرة والديكور الحديث",
+        p4Title: "ثريا كريستال فضية", p4Sub: "تصميم دائري فضي ببريق عصري",
+        waItem: "استفسار واتساب",
+        contactTitle: "التواصل والموقع",
+        contactDesc: "للحصول على التفاصيل والطلبات تواصل معنا مباشرة.",
+        contactWa: "رسالة واتساب مباشرة",
+        locTitle: "الموقع: أربيل، العراق",
+        locSub: "افتح الخريطة أو امسح رمز QR للوصول.",
+        mapBtn: "فتح الموقع",
+        footerText: "قصر النور | تصميم وتنفيذ: فارغ‌الفرج پرچمی",
+        waMsg: "مرحباً قصر النور، أرغب بالاستفسار عن الثريات."
+      },
+      fa: {
+        dir: "rtl", lang: "fa",
+        brand: "کاخ نور",
+        heroTitle: "لوستر و نورپردازی مدرن کاخ نور",
+        heroDesc: "انتخابی ماندگار برای روشنایی منزل، دفتر کار و فضاهای لوکس با مشاوره تخصصی و ارسال سریع.",
+        heroWa: "رزرو و مشاوره در واتس‌اپ",
+        heroMap: "موقعیت روی نقشه",
+        aboutTitle: "درباره کاخ نور",
+        aboutP1: "ما در کاخ نور تلاش می‌کنیم بهترین و زیباترین لوسترها را برای خانه و محل کار شما فراهم کنیم.",
+        aboutP2: "تنوع محصولات، طراحی زیبا و مشاوره خرید از ویژگی‌های فروشگاه ماست.",
+        galleryTitle: "نمونه محصولات",
+        p1Title: "لوستر مدرن ۱", p1Sub: "نورپردازی گرم و یکنواخت با مصرف بهینه",
+        p2Title: "لوستر مدرن ۲", p2Sub: "طراحی کلاسیک و مدرن مناسب سالن و پذیرایی",
+        p3Title: "لوستر مدرن ۳", p3Sub: "انتخاب شیک برای فضاهای لوکس و دکوراسیون جدید",
+        p4Title: "لوستر کریستال نقره‌ای", p4Sub: "مدل گرد نقره‌ای با درخشش کریستالی مدرن",
+        waItem: "استعلام در واتس‌اپ",
+        contactTitle: "تماس و لوکیشن",
+        contactDesc: "برای دریافت کاتالوگ، مشاوره و ثبت سفارش مستقیم پیام دهید.",
+        contactWa: "پیام مستقیم واتس‌اپ",
+        locTitle: "لوکیشن: اربیل، عراق",
+        locSub: "برای باز کردن مسیر در گوگل‌مپ یا اسکن QR کد اقدام کنید.",
+        mapBtn: "باز کردن لوکیشن",
+        footerText: "کاخ نور | طراحی و اجرا: فارغ‌الفرج پرچمی",
+        waMsg: "سلام کاخ نور، درخواست مشاوره و قیمت لوستر دارم."
+      },
+      tr: {
+        dir: "ltr", lang: "tr",
+        brand: "Koshki Noor",
+        heroTitle: "Modern Avize ve Aydınlatma",
+        heroDesc: "Ev, ofis ve lüks mekanlar için özenli aydınlatma çözümleri ve danışmanlık.",
+        heroWa: "WhatsApp'ta Sor",
+        heroMap: "Konumu Gör",
+        aboutTitle: "Koshki Noor Hakkında",
+        aboutP1: "Yaşam ve çalışma alanları için estetik ve dayanıklı avizeler sunuyoruz.",
+        aboutP2: "Geniş ürün seçkisi, şık tasarım ve satın alma desteği öne çıkar.",
+        galleryTitle: "Öne Çıkan Ürünler",
+        p1Title: "Modern Avize 1", p1Sub: "Dengeli ve verimli aydınlatma",
+        p2Title: "Modern Avize 2", p2Sub: "Salonlar için klasik ve modern çizgi",
+        p3Title: "Modern Avize 3", p3Sub: "Çağdaş mekanlar için şık seçenek",
+        p4Title: "Gümüş Kristal Avize", p4Sub: "Modern kristal ışıltılı yuvarlak model",
+        waItem: "WhatsApp Bilgi",
+        contactTitle: "İletişim ve Konum",
+        contactDesc: "Katalog, fiyat ve sipariş için doğrudan yazın.",
+        contactWa: "Doğrudan WhatsApp",
+        locTitle: "Konum: Erbil, Irak",
+        locSub: "Haritada açın veya QR kodu tarayın.",
+        mapBtn: "Haritayı Aç",
+        footerText: "Koshki Noor | Tasarım ve Uygulama: Fargh-al-Faraj Parchami",
+        waMsg: "Merhaba Koshki Noor, avize bilgisi almak istiyorum."
+      },
+      en: {
+        dir: "ltr", lang: "en",
+        brand: "Koshki Noor",
+        heroTitle: "Modern Chandeliers & Lighting",
+        heroDesc: "Curated lighting for homes, offices, and luxury interiors with expert consultation.",
+        heroWa: "Chat on WhatsApp",
+        heroMap: "View Location",
+        aboutTitle: "About Koshki Noor",
+        aboutP1: "At Koshki Noor, we deliver refined chandeliers for residences and workspaces.",
+        aboutP2: "Diverse collections, clean aesthetics, and practical buying guidance.",
+        galleryTitle: "Featured Collection",
+        p1Title: "Modern Chandelier 1", p1Sub: "Balanced, energy-efficient lighting",
+        p2Title: "Modern Chandelier 2", p2Sub: "Classic-modern silhouette for living rooms",
+        p3Title: "Modern Chandelier 3", p3Sub: "Refined choice for contemporary interiors",
+        p4Title: "Silver Crystal Chandelier", p4Sub: "Round silver frame with crisp crystal glow",
+        waItem: "Ask on WhatsApp",
+        contactTitle: "Contact & Location",
+        contactDesc: "Reach out directly for catalog details, pricing, and orders.",
+        contactWa: "Direct WhatsApp",
+        locTitle: "Location: Erbil, Iraq",
+        locSub: "Open in Google Maps or scan the QR code.",
+        mapBtn: "Open Map",
+        footerText: "Koshki Noor | Built by Fargh-al-Faraj Parchami",
+        waMsg: "Hello Koshki Noor, I would like chandelier details."
+      }
+    };
+
+    function bindPhoto(id, src) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.onerror = () => el.classList.add("is-hidden");
+      if (!src) {
+        el.classList.add("is-hidden");
+        return;
+      }
+      el.classList.remove("is-hidden");
+      el.src = src;
+    }
+
+    bindPhoto("imgAbout", PHOTOS.about);
+    bindPhoto("img1", PHOTOS.p1);
+    bindPhoto("img2", PHOTOS.p2);
+    bindPhoto("img3", PHOTOS.p3);
+    bindPhoto("img4", PHOTOS.p4);
+
+    document.getElementById("qrImg").src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(MAP_URL);
+
+    function setLang(code) {
+      const t = I18N[code] || I18N.ckb;
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === code);
+      });
+
+      const waHref = WA_BASE + encodeURIComponent(t.waMsg);
+      ["heroWa", "contactWa", "floatWa", "p1Btn", "p2Btn", "p3Btn", "p4Btn"].forEach((id) => {
+        document.getElementById(id).href = waHref;
+      });
+      ["heroMap", "mapBtn"].forEach((id) => {
+        document.getElementById(id).href = MAP_URL;
+      });
+
+      document.getElementById("brandName").textContent = t.brand;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("heroWa").textContent = t.heroWa;
+      document.getElementById("heroMap").textContent = t.heroMap;
+      document.getElementById("aboutTitle").textContent = t.aboutTitle;
+      document.getElementById("aboutP1").textContent = t.aboutP1;
+      document.getElementById("aboutP2").textContent = t.aboutP2;
+      document.getElementById("galleryTitle").textContent = t.galleryTitle;
+      document.getElementById("p1Title").textContent = t.p1Title;
+      document.getElementById("p1Sub").textContent = t.p1Sub;
+      document.getElementById("p2Title").textContent = t.p2Title;
+      document.getElementById("p2Sub").textContent = t.p2Sub;
+      document.getElementById("p3Title").textContent = t.p3Title;
+      document.getElementById("p3Sub").textContent = t.p3Sub;
+      document.getElementById("p4Title").textContent = t.p4Title;
+      document.getElementById("p4Sub").textContent = t.p4Sub;
+      document.getElementById("p1Btn").textContent = t.waItem;
+      document.getElementById("p2Btn").textContent = t.waItem;
+      document.getElementById("p3Btn").textContent = t.waItem;
+      document.getElementById("p4Btn").textContent = t.waItem;
+      document.getElementById("contactTitle").textContent = t.contactTitle;
+      document.getElementById("contactDesc").textContent = t.contactDesc;
+      document.getElementById("contactWa").textContent = t.contactWa;
+      document.getElementById("locTitle").innerHTML = `<strong>${t.locTitle}</strong>`;
+      document.getElementById("locSub").textContent = t.locSub;
+      document.getElementById("mapBtn").textContent = t.mapBtn;
+      document.getElementById("footerText").textContent = t.footerText;
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+
+    setLang("ckb");
+  </script>
+</body>
+</html>
